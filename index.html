@@ -223,12 +223,93 @@
       return { update, clear };
     })();
 
-    // modules filled in subsequent tasks
+    const canvasController = (() => {
+      let selectedGroup = null;
+      let currentScale = 1.0;
+      const bboxOverlay = document.getElementById('bbox-overlay');
+      const scaleHandle = document.getElementById('scale-handle');
 
-    sidebar.onSelect(g => {
-      sidebar.setSelected(g);
-      propertiesBar.update(g, 1.0);
-    });
+      function reset() {
+        selectedGroup = null;
+        currentScale = 1.0;
+        bboxOverlay.style.display = 'none';
+        scaleHandle.style.display = 'none';
+        propertiesBar.clear();
+        sidebar.setSelected(null);
+      }
+
+      function selectGroup(gEl) {
+        selectedGroup = gEl;
+        currentScale = getCurrentScale(gEl);
+        updateOverlay();
+        sidebar.setSelected(gEl);
+        propertiesBar.update(gEl, currentScale);
+      }
+
+      function getCurrentScale(gEl) {
+        // Extract scale from existing transform if present
+        const t = gEl.getAttribute('transform') || '';
+        const m = t.match(/scale\(([^)]+)\)/);
+        if (m) {
+          const parts = m[1].split(/[\s,]+/);
+          return parseFloat(parts[0]) || 1.0;
+        }
+        return 1.0;
+      }
+
+      function updateOverlay() {
+        if (!selectedGroup) return;
+        const bb = selectedGroup.getBBox();
+        const svgEl = svgManager.getSvgEl();
+        const canvasRect = document.getElementById('canvas-area').getBoundingClientRect();
+
+        // Convert SVG coordinates to screen coordinates
+        const pt = svgEl.createSVGPoint();
+        function toScreen(x, y) {
+          pt.x = x; pt.y = y;
+          const s = pt.matrixTransform(svgEl.getScreenCTM());
+          return { x: s.x - canvasRect.left, y: s.y - canvasRect.top };
+        }
+
+        const tl = toScreen(bb.x, bb.y);
+        const br = toScreen(bb.x + bb.width, bb.y + bb.height);
+
+        bboxOverlay.style.display = 'block';
+        bboxOverlay.style.pointerEvents = 'all';
+        bboxOverlay.style.left = tl.x + 'px';
+        bboxOverlay.style.top = tl.y + 'px';
+        bboxOverlay.style.width = (br.x - tl.x) + 'px';
+        bboxOverlay.style.height = (br.y - tl.y) + 'px';
+
+        scaleHandle.style.display = 'block';
+        scaleHandle.style.left = (br.x - 5) + 'px';
+        scaleHandle.style.top = (br.y - 5) + 'px';
+      }
+
+      // Click on canvas to select a group
+      document.getElementById('canvas-area').addEventListener('click', (e) => {
+        const target = e.target;
+        if (target === bboxOverlay || target === scaleHandle) return;
+        // Walk up DOM to find a direct <g> child of the SVG root
+        let el = target;
+        const svgEl = svgManager.getSvgEl();
+        if (!svgEl) return;
+        while (el && el.parentElement !== svgEl) {
+          el = el.parentElement;
+        }
+        if (el && el.tagName === 'g') {
+          selectGroup(el);
+        } else {
+          reset();
+        }
+      });
+
+      sidebar.onSelect(g => selectGroup(g));
+
+      return { reset, selectGroup, updateOverlay, getCurrentScale };
+    })();
+
+    // modules filled in subsequent tasks
   </script>
 </body>
 </html>

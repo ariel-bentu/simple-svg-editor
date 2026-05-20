@@ -97,6 +97,36 @@
   </div>
 
   <script>
+    const svgManager = (() => {
+      let svgEl = null; // the live <svg> element in the DOM
+
+      function load(source) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(source, 'image/svg+xml');
+        const parsed = doc.querySelector('svg');
+        if (!parsed) throw new Error('No <svg> element found');
+        const parseError = doc.querySelector('parsererror');
+        if (parseError) throw new Error('SVG parse error: ' + parseError.textContent);
+        svgEl = parsed;
+        return svgEl;
+      }
+
+      function getGroups() {
+        if (!svgEl) return [];
+        return Array.from(svgEl.children).filter(el => el.tagName === 'g');
+      }
+
+      function serialize() {
+        if (!svgEl) return '';
+        const s = new XMLSerializer();
+        return s.serializeToString(svgEl);
+      }
+
+      function getSvgEl() { return svgEl; }
+
+      return { load, getGroups, serialize, getSvgEl };
+    })();
+
     // modules filled in subsequent tasks
   </script>
 </body>

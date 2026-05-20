@@ -234,6 +234,7 @@
         currentScale = 1.0;
         bboxOverlay.style.display = 'none';
         scaleHandle.style.display = 'none';
+        bboxOverlay.style.pointerEvents = 'none';
         propertiesBar.clear();
         sidebar.setSelected(null);
       }
@@ -247,7 +248,6 @@
       }
 
       function getCurrentScale(gEl) {
-        // Extract scale from existing transform if present
         const t = gEl.getAttribute('transform') || '';
         const m = t.match(/scale\(([^)]+)\)/);
         if (m) {
@@ -263,7 +263,6 @@
         const svgEl = svgManager.getSvgEl();
         const canvasRect = document.getElementById('canvas-area').getBoundingClientRect();
 
-        // Convert SVG coordinates to screen coordinates
         const pt = svgEl.createSVGPoint();
         function toScreen(x, y) {
           pt.x = x; pt.y = y;
@@ -286,11 +285,9 @@
         scaleHandle.style.top = (br.y - 5) + 'px';
       }
 
-      // Click on canvas to select a group
       document.getElementById('canvas-area').addEventListener('click', (e) => {
         const target = e.target;
         if (target === bboxOverlay || target === scaleHandle) return;
-        // Walk up DOM to find a direct <g> child of the SVG root
         let el = target;
         const svgEl = svgManager.getSvgEl();
         if (!svgEl) return;
@@ -306,7 +303,52 @@
 
       sidebar.onSelect(g => selectGroup(g));
 
-      return { reset, selectGroup, updateOverlay, getCurrentScale };
+      // --- Drag-move ---
+      let isDragging = false;
+      let dragStartScreen = null;
+      let dragStartTransform = null;
+
+      function getExistingTranslate(gEl) {
+        const t = gEl.getAttribute('transform') || '';
+        const m = t.match(/translate\(([^)]+)\)/);
+        if (m) {
+          const parts = m[1].split(/[\s,]+/);
+          return { x: parseFloat(parts[0]) || 0, y: parseFloat(parts[1]) || 0 };
+        }
+        return { x: 0, y: 0 };
+      }
+
+      function setTransform(gEl, tx, ty, scale) {
+        gEl.setAttribute('transform', `translate(${tx},${ty}) scale(${scale})`);
+      }
+
+      bboxOverlay.addEventListener('pointerdown', (e) => {
+        if (!selectedGroup) return;
+        e.preventDefault();
+        isDragging = true;
+        dragStartScreen = { x: e.clientX, y: e.clientY };
+        dragStartTransform = getExistingTranslate(selectedGroup);
+        bboxOverlay.setPointerCapture(e.pointerId);
+      });
+
+      bboxOverlay.addEventListener('pointermove', (e) => {
+        if (!isDragging || !selectedGroup) return;
+        const svgEl = svgManager.getSvgEl();
+        const ctm = svgEl.getScreenCTM();
+        const dx = (e.clientX - dragStartScreen.x) / ctm.a;
+        const dy = (e.clientY - dragStartScreen.y) / ctm.d;
+        const newTx = dragStartTransform.x + dx;
+        const newTy = dragStartTransform.y + dy;
+        setTransform(selectedGroup, newTx, newTy, currentScale);
+        updateOverlay();
+        propertiesBar.update(selectedGroup, currentScale);
+      });
+
+      bboxOverlay.addEventListener('pointerup', () => {
+        isDragging = false;
+      });
+
+      return { reset, selectGroup, updateOverlay, getCurrentScale, setTransform, getExistingTranslate };
     })();
 
     // modules filled in subsequent tasks

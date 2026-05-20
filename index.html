@@ -167,6 +167,38 @@
       });
     });
 
+    const sidebar = (() => {
+      const listEl = document.getElementById('group-list');
+      let onSelectCallback = null;
+
+      function render(groups) {
+        listEl.innerHTML = '';
+        groups.forEach((g, i) => {
+          const label = g.id ? `g#${g.id}` : `g[${i}]`;
+          const item = document.createElement('div');
+          item.className = 'group-item';
+          item.textContent = label;
+          item.dataset.index = i;
+          item.addEventListener('click', () => {
+            if (onSelectCallback) onSelectCallback(g);
+          });
+          listEl.appendChild(item);
+        });
+      }
+
+      function setSelected(gEl) {
+        const groups = svgManager.getGroups();
+        const idx = groups.indexOf(gEl);
+        Array.from(listEl.children).forEach((item, i) => {
+          item.classList.toggle('selected', i === idx);
+        });
+      }
+
+      function onSelect(cb) { onSelectCallback = cb; }
+
+      return { render, setSelected, onSelect };
+    })();
+
     // modules filled in subsequent tasks
   </script>
 </body>

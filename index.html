@@ -199,7 +199,36 @@
       return { render, setSelected, onSelect };
     })();
 
+    const propertiesBar = (() => {
+      const xEl = document.getElementById('prop-x');
+      const yEl = document.getElementById('prop-y');
+      const wEl = document.getElementById('prop-w');
+      const hEl = document.getElementById('prop-h');
+      const scaleEl = document.getElementById('prop-scale');
+
+      function update(gEl, scale) {
+        if (!gEl) { clear(); return; }
+        const bb = gEl.getBBox();
+        xEl.textContent = bb.x.toFixed(1);
+        yEl.textContent = bb.y.toFixed(1);
+        wEl.textContent = bb.width.toFixed(1);
+        hEl.textContent = bb.height.toFixed(1);
+        scaleEl.textContent = (scale !== undefined ? scale.toFixed(2) : '1.00') + '×';
+      }
+
+      function clear() {
+        [xEl, yEl, wEl, hEl, scaleEl].forEach(el => { el.textContent = '—'; });
+      }
+
+      return { update, clear };
+    })();
+
     // modules filled in subsequent tasks
+
+    sidebar.onSelect(g => {
+      sidebar.setSelected(g);
+      propertiesBar.update(g, 1.0);
+    });
   </script>
 </body>
 </html>

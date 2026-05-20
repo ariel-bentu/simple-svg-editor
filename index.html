@@ -127,6 +127,46 @@
       return { load, getGroups, serialize, getSvgEl };
     })();
 
+    const canvasArea = document.getElementById('canvas-area');
+    const svgHost = document.getElementById('svg-host');
+
+    function renderSvgOnCanvas(svgEl) {
+      svgHost.innerHTML = '';
+      // Size the SVG to fit canvas while preserving aspect ratio
+      svgEl.style.maxWidth = '100%';
+      svgEl.style.maxHeight = '100%';
+      svgEl.style.display = 'block';
+      svgHost.appendChild(svgEl);
+    }
+
+    document.getElementById('btn-load').addEventListener('click', () => {
+      const source = document.getElementById('svg-textarea').value.trim();
+      if (!source) { alert('Paste SVG source into the textarea first.'); return; }
+      try {
+        const svgEl = svgManager.load(source);
+        renderSvgOnCanvas(svgEl);
+        sidebar.render(svgManager.getGroups());
+        canvasController.reset();
+      } catch (e) {
+        alert('Failed to load SVG: ' + e.message);
+      }
+    });
+
+    document.getElementById('btn-save').addEventListener('click', () => {
+      document.getElementById('svg-textarea').value = svgManager.serialize();
+    });
+
+    document.getElementById('btn-copy').addEventListener('click', () => {
+      const text = document.getElementById('svg-textarea').value;
+      if (!text) { alert('Nothing to copy — save first.'); return; }
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('btn-copy');
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 1200);
+      });
+    });
+
     // modules filled in subsequent tasks
   </script>
 </body>

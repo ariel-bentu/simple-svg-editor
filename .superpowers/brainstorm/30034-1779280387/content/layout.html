@@ -1,0 +1,89 @@
+<h2>SVG Editor Layout</h2>
+<p class="subtitle">How should the editor be structured?</p>
+
+<div class="cards">
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="background:#1a1a2e;border-radius:6px;padding:8px;font-family:monospace;font-size:11px;color:#aaa;min-height:140px;display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;gap:6px;align-items:center">
+          <div style="background:#2d2d4e;padding:3px 8px;border-radius:3px;color:#7eb8f7;font-size:10px">Open SVG</div>
+          <div style="background:#2d2d4e;padding:3px 8px;border-radius:3px;color:#7eb8f7;font-size:10px">Save</div>
+          <div style="flex:1"></div>
+          <div style="font-size:10px;color:#666">icon.svg</div>
+        </div>
+        <div style="display:flex;gap:6px;flex:1">
+          <div style="background:#111;border-radius:4px;padding:6px;flex:1;display:flex;align-items:center;justify-content:center">
+            <svg width="60" height="60" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#4a9eff" stroke-width="1.5"/><rect x="9" y="9" width="6" height="6" fill="#4a9eff" opacity="0.5"/></svg>
+          </div>
+          <div style="background:#111;border-radius:4px;padding:6px;width:100px">
+            <div style="color:#888;font-size:9px;margin-bottom:4px">GROUPS</div>
+            <div style="background:#2d2d4e;border-radius:3px;padding:3px 5px;font-size:9px;color:#7eb8f7;margin-bottom:2px">▶ g#outline</div>
+            <div style="background:#3d3d5e;border-radius:3px;padding:3px 5px;font-size:9px;color:#fff;margin-bottom:2px">▶ g#fill ●</div>
+            <div style="background:#2d2d4e;border-radius:3px;padding:3px 5px;font-size:9px;color:#7eb8f7">▶ g#detail</div>
+          </div>
+        </div>
+        <div style="background:#111;border-radius:4px;padding:5px;font-size:9px;color:#aaa">
+          x: 12.0 &nbsp; y: 8.0 &nbsp; w: 6.0 &nbsp; h: 6.0 &nbsp; scale: 1.0×
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Canvas + Sidebar</h3>
+      <p>Visual canvas left, group list right, properties bar at bottom. Click group in list or canvas to select.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="background:#1a1a2e;border-radius:6px;padding:8px;font-family:monospace;font-size:11px;color:#aaa;min-height:140px;display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;gap:6px;align-items:center">
+          <div style="background:#2d2d4e;padding:3px 8px;border-radius:3px;color:#7eb8f7;font-size:10px">Open SVG</div>
+          <div style="background:#2d2d4e;padding:3px 8px;border-radius:3px;color:#7eb8f7;font-size:10px">Save</div>
+        </div>
+        <div style="display:flex;flex:1;gap:6px">
+          <div style="background:#111;border-radius:4px;padding:6px;flex:1;display:flex;flex-direction:column;gap:4px">
+            <div style="color:#888;font-size:9px">SVG SOURCE</div>
+            <div style="font-size:9px;color:#7eb8f7;line-height:1.5">&lt;svg viewBox="0 0 24 24"&gt;<br>&nbsp;&nbsp;&lt;g id="outline"&gt;...<br>&nbsp;&nbsp;&lt;g id="fill"&gt;...<br>&nbsp;&nbsp;&lt;g id="detail"&gt;...</div>
+          </div>
+          <div style="background:#111;border-radius:4px;padding:6px;flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+            <div style="color:#888;font-size:9px">PREVIEW</div>
+            <svg width="50" height="50" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#4a9eff" stroke-width="1.5"/><rect x="9" y="9" width="6" height="6" fill="#4a9eff" opacity="0.5"/></svg>
+          </div>
+        </div>
+        <div style="background:#111;border-radius:4px;padding:4px 6px;font-size:9px;color:#aaa">
+          Select group in source → drag handles in preview
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Source + Preview Split</h3>
+      <p>Text editor left, live preview right. Edit source directly or click in preview to select group. Drag in preview to move/scale.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="background:#1a1a2e;border-radius:6px;padding:8px;font-family:monospace;font-size:11px;color:#aaa;min-height:140px;display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;gap:6px;align-items:center">
+          <div style="background:#2d2d4e;padding:3px 8px;border-radius:3px;color:#7eb8f7;font-size:10px">Open SVG</div>
+          <div style="background:#2d2d4e;padding:3px 8px;border-radius:3px;color:#7eb8f7;font-size:10px">Save</div>
+        </div>
+        <div style="background:#111;border-radius:4px;padding:6px;flex:1;display:flex;align-items:center;justify-content:center">
+          <svg width="80" height="80" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#4a9eff" stroke-width="1.5"/><rect x="9" y="9" width="6" height="6" fill="#4a9eff" opacity="0.5"/><rect x="7" y="7" width="10" height="10" fill="none" stroke="#ff6b6b" stroke-width="0.5" stroke-dasharray="1,1"/></svg>
+        </div>
+        <div style="display:flex;gap:6px">
+          <div style="background:#2d2d4e;border-radius:3px;padding:3px 8px;font-size:9px;color:#7eb8f7">g#outline</div>
+          <div style="background:#3d3d5e;border-radius:3px;padding:3px 8px;font-size:9px;color:#fff">g#fill ●</div>
+          <div style="background:#2d2d4e;border-radius:3px;padding:3px 8px;font-size:9px;color:#7eb8f7">g#detail</div>
+        </div>
+        <div style="background:#111;border-radius:4px;padding:4px 6px;font-size:9px;color:#aaa">
+          x: 9.0 &nbsp; y: 9.0 &nbsp; scale: 1.0× &nbsp;&nbsp; <span style="color:#ff6b6b">translate(3, -1)</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Canvas-first + Tab Strip</h3>
+      <p>Canvas dominates. Groups shown as clickable tabs at bottom. Properties bar below. No sidebar — maximizes canvas space.</p>
+    </div>
+  </div>
+</div>

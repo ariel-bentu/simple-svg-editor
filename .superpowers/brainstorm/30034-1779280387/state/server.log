@@ -1,0 +1,4 @@
+{"type":"server-started","port":63484,"host":"127.0.0.1","url_host":"localhost","url":"http://localhost:63484","screen_dir":"/Users/i022021/dev/svgeditor/.superpowers/brainstorm/30034-1779280387/content","state_dir":"/Users/i022021/dev/svgeditor/.superpowers/brainstorm/30034-1779280387/state"}
+{"type":"screen-added","file":"/Users/i022021/dev/svgeditor/.superpowers/brainstorm/30034-1779280387/content/layout.html"}
+{"type":"screen-added","file":"/Users/i022021/dev/svgeditor/.superpowers/brainstorm/30034-1779280387/content/waiting.html"}
+{"type":"server-stopped","reason":"idle timeout"}

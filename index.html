@@ -272,7 +272,7 @@
         const pt = svgEl.createSVGPoint();
         function toScreen(x, y) {
           pt.x = x; pt.y = y;
-          const s = pt.matrixTransform(svgEl.getScreenCTM());
+          const s = pt.matrixTransform(selectedGroup.getScreenCTM());
           return { x: s.x - canvasRect.left, y: s.y - canvasRect.top };
         }
 
@@ -325,7 +325,10 @@
       }
 
       function setTransform(gEl, tx, ty, scale) {
-        gEl.setAttribute('transform', `translate(${tx},${ty}) scale(${scale})`);
+        const bb = gEl.getBBox();
+        const cx = bb.x + bb.width / 2;
+        const cy = bb.y + bb.height / 2;
+        gEl.setAttribute('transform', `translate(${tx},${ty}) translate(${cx},${cy}) scale(${scale}) translate(${-cx},${-cy})`);
       }
 
       bboxOverlay.addEventListener('pointerdown', (e) => {

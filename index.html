@@ -348,10 +348,52 @@
         isDragging = false;
       });
 
+      // --- Drag-scale ---
+      let isScaling = false;
+      let scaleStartScreen = null;
+      let scaleStartBBox = null;
+      let scaleStartTransform = null;
+      let scaleStartScale = 1.0;
+
+      scaleHandle.addEventListener('pointerdown', (e) => {
+        if (!selectedGroup) return;
+        e.preventDefault();
+        e.stopPropagation();
+        isScaling = true;
+        scaleStartScreen = { x: e.clientX, y: e.clientY };
+        scaleStartBBox = selectedGroup.getBBox();
+        scaleStartTransform = getExistingTranslate(selectedGroup);
+        scaleStartScale = currentScale;
+        scaleHandle.setPointerCapture(e.pointerId);
+      });
+
+      scaleHandle.addEventListener('pointermove', (e) => {
+        if (!isScaling || !selectedGroup) return;
+        const svgEl = svgManager.getSvgEl();
+        const ctm = svgEl.getScreenCTM();
+
+        const origW = scaleStartBBox.width;
+        const origH = scaleStartBBox.height;
+        const origDiag = Math.sqrt(origW * origW + origH * origH);
+
+        const dx = (e.clientX - scaleStartScreen.x) / ctm.a;
+        const dy = (e.clientY - scaleStartScreen.y) / ctm.d;
+        const deltaDiag = Math.sqrt(dx * dx + dy * dy) * (dx + dy >= 0 ? 1 : -1);
+
+        const newScale = Math.max(0.05, scaleStartScale + (deltaDiag / origDiag) * scaleStartScale);
+        currentScale = newScale;
+
+        setTransform(selectedGroup, scaleStartTransform.x, scaleStartTransform.y, newScale);
+        updateOverlay();
+        propertiesBar.update(selectedGroup, newScale);
+      });
+
+      scaleHandle.addEventListener('pointerup', () => {
+        isScaling = false;
+      });
+
       return { reset, selectGroup, updateOverlay, getCurrentScale, setTransform, getExistingTranslate };
     })();
-
-    // modules filled in subsequent tasks
   </script>
 </body>
 </html>

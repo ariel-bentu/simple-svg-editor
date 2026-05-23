@@ -103,10 +103,10 @@
       function load(source) {
         const parser = new DOMParser();
         const doc = parser.parseFromString(source, 'image/svg+xml');
-        const parsed = doc.querySelector('svg');
-        if (!parsed) throw new Error('No <svg> element found');
         const parseError = doc.querySelector('parsererror');
         if (parseError) throw new Error('SVG parse error: ' + parseError.textContent);
+        const parsed = doc.querySelector('svg');
+        if (!parsed) throw new Error('No <svg> element found');
         svgEl = parsed;
         return svgEl;
       }
@@ -132,7 +132,10 @@
 
     function renderSvgOnCanvas(svgEl) {
       svgHost.innerHTML = '';
-      // Size the SVG to fit canvas while preserving aspect ratio
+      if (!svgEl.getAttribute('width') && !svgEl.getAttribute('height')) {
+        svgEl.setAttribute('width', '300');
+        svgEl.setAttribute('height', '300');
+      }
       svgEl.style.maxWidth = '100%';
       svgEl.style.maxHeight = '100%';
       svgEl.style.display = 'block';
@@ -146,6 +149,9 @@
         const svgEl = svgManager.load(source);
         renderSvgOnCanvas(svgEl);
         sidebar.render(svgManager.getGroups());
+        if (svgManager.getGroups().length === 0) {
+          alert('No <g> groups found in this SVG. Nothing to select or move.');
+        }
         canvasController.reset();
       } catch (e) {
         alert('Failed to load SVG: ' + e.message);
@@ -394,6 +400,10 @@
 
       return { reset, selectGroup, updateOverlay, getCurrentScale, setTransform, getExistingTranslate };
     })();
+
+    window.addEventListener('resize', () => {
+      if (typeof canvasController !== 'undefined') canvasController.updateOverlay();
+    });
   </script>
 </body>
 </html>
